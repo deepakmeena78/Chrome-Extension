@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Live Wallpaper New Tab — full-screen animated NASA video wallpapers on Chrome's New Tab page, refreshed daily."
+    />
+    <title>Live Wallpaper New Tab — Chrome Extension</title>
+    <link rel="icon" type="image/png" href="./icons/icon48.png" />
+  </head>
+  <body>
+    <video
+      class="hero-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      poster="https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~large.jpg"
+      aria-hidden="true"
+    >
+      <source
+        src="https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~medium.mp4"
+        type="video/mp4"
+      />
+    </video>
+    <div class="backdrop" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="#">
+        <img src="./icons/icon48.png" width="32" height="32" alt="" />
+        <span>Live Wallpaper New Tab</span>
+      </a>
+      <a class="install-btn install-btn--header" href="#" data-install-button>
+        <svg class="chrome-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="12" cy="12" r="4" fill="currentColor" />
+          <path
+            d="M12 2a10 10 0 0 1 8.66 5H12V2zM3.34 7A10 10 0 0 0 2 12h10V7H3.34zM4.7 17.5A10 10 0 0 0 12 22v-5H7.5l-2.8-4.5zM16.5 17l-2.8 4.5H22a10 10 0 0 0-4.7-9.5L16.5 17z"
+            fill="currentColor"
+            opacity="0.85"
+          />
+        </svg>
+        Add to Chrome
+      </a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Free · No account required</p>
+        <h1>Your New Tab,<br />brought to life</h1>
+        <p class="lede">
+          Full-screen animated wallpapers from NASA's public video library. A new
+          cinematic scene every day — with a minimal clock overlay so your tab
+          stays useful.
+        </p>
+        <div class="hero-actions">
+          <a class="install-btn install-btn--primary" href="#" data-install-button>
+            <svg class="chrome-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="12" cy="12" r="4" fill="currentColor" />
+              <path
+                d="M12 2a10 10 0 0 1 8.66 5H12V2zM3.34 7A10 10 0 0 0 2 12h10V7H3.34zM4.7 17.5A10 10 0 0 0 12 22v-5H7.5l-2.8-4.5zM16.5 17l-2.8 4.5H22a10 10 0 0 0-4.7-9.5L16.5 17z"
+                fill="currentColor"
+                opacity="0.85"
+              />
+            </svg>
+            Add to Chrome — It's free
+          </a>
+          <a class="ghost-btn" href="#features">See features</a>
+        </div>
+        <p class="store-note" data-store-note hidden></p>
+      </section>
+
+      <section class="preview" aria-label="Extension preview">
+        <div class="preview-frame">
+          <div class="preview-clock">10:24</div>
+          <p class="preview-title">Earth from Orbit 2013</p>
+          <p class="preview-meta">Source: NASA · Refreshes daily</p>
+        </div>
+      </section>
+
+      <section class="features" id="features">
+        <article class="feature-card">
+          <h2>Daily wallpapers</h2>
+          <p>
+            A new NASA video is picked automatically each day using topics like
+            Earth, aurora, nebula, and deep space.
+          </p>
+        </article>
+        <article class="feature-card">
+          <h2>Full-screen immersion</h2>
+          <p>
+            Videos play edge-to-edge on your New Tab with a subtle overlay so
+            text stays readable.
+          </p>
+        </article>
+        <article class="feature-card">
+          <h2>Lightweight &amp; private</h2>
+          <p>
+            No tracking, no accounts. Wallpapers are cached locally and fetched
+            only from NASA's public API.
+          </p>
+        </article>
+      </section>
+
+      <section class="cta">
+        <h2>Ready for a better New Tab?</h2>
+        <p>Install in seconds from the Chrome Web Store.</p>
+        <a class="install-btn install-btn--primary" href="#" data-install-button>
+          <svg class="chrome-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="12" cy="12" r="4" fill="currentColor" />
+            <path
+              d="M12 2a10 10 0 0 1 8.66 5H12V2zM3.34 7A10 10 0 0 0 2 12h10V7H3.34zM4.7 17.5A10 10 0 0 0 12 22v-5H7.5l-2.8-4.5zM16.5 17l-2.8 4.5H22a10 10 0 0 0-4.7-9.5L16.5 17z"
+              fill="currentColor"
+              opacity="0.85"
+            />
+          </svg>
+          Add to Chrome
+        </a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Video content from
+        <a href="https://images.nasa.gov/" target="_blank" rel="noopener noreferrer"
+          >NASA Image and Video Library</a
+        >
+        (public domain).
+      </p>
+      <p class="footer-small">Not affiliated with NASA or Google.</p>
+    </footer>
+
+    <dialog class="install-dialog" id="install-dialog" aria-labelledby="install-dialog-title">
+      <form method="dialog">
+        <button class="dialog-close" type="submit" aria-label="Close">×</button>
+        <h2 id="install-dialog-title">Install manually (developer build)</h2>
+        <p>
+          This extension is not on the Chrome Web Store yet. To try it now:
+        </p>
+        <ol>
+          <li>Download or clone the project and run <code>npm run build</code>.</li>
+          <li>Open <code>chrome://extensions</code> in Chrome.</li>
+          <li>Enable <strong>Developer mode</strong>.</li>
+          <li>Click <strong>Load unpacked</strong> and select the <code>dist</code> folder.</li>
+        </ol>
+        <p class="dialog-footnote">
+          After publishing, set <code>VITE_CHROME_STORE_ID</code> in <code>.env</code> so
+          this button opens the store listing directly.
+        </p>
+      </form>
+    </dialog>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
