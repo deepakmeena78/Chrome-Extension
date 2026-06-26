@@ -1,56 +1,30 @@
+import { NATURE_PLAYLIST } from "./nature-playlist.js";
+
 const STORAGE_KEY = "dailyWallpaper";
 
-const SEARCH_TOPICS = [
-  "earth",
+const NATURE_SEARCH_QUERIES = [
+  "forest",
+  "ocean",
+  "waterfall",
+  "mountains",
+  "sunset",
+  "meadow",
+  "rain",
+  "snow",
   "aurora",
-  "nebula",
-  "galaxy",
-  "sun",
-  "moon",
-  "iss",
-  "mars",
-  "jupiter",
-  "saturn",
-  "comet",
-  "eclipse",
+  "river",
+  "desert",
+  "jungle",
 ];
 
-/** @type {Wallpaper[]} */
-export const FALLBACK_WALLPAPERS = [
-  {
-    videoUrl:
-      "https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~medium.mp4",
-    posterUrl:
-      "https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~large.jpg",
-    title: "Earth from Orbit 2013",
-    source: "NASA",
-  },
-  {
-    videoUrl:
-      "https://images-assets.nasa.gov/video/Seeing%20Earth%20as%20Only%20NASA%20Can/Seeing%20Earth%20as%20Only%20NASA%20Can~medium.mp4",
-    posterUrl:
-      "https://images-assets.nasa.gov/video/Seeing%20Earth%20as%20Only%20NASA%20Can/Seeing%20Earth%20as%20Only%20NASA%20Can~large.jpg",
-    title: "Seeing Earth as Only NASA Can",
-    source: "NASA",
-  },
-  {
-    videoUrl:
-      "https://images-assets.nasa.gov/video/GSFC_20180314_Aurora_m12865_Steve/GSFC_20180314_Aurora_m12865_Steve~medium.mp4",
-    posterUrl:
-      "https://images-assets.nasa.gov/video/GSFC_20180314_Aurora_m12865_Steve/GSFC_20180314_Aurora_m12865_Steve~large.jpg",
-    title: "Aurora and STEVE from Space",
-    source: "NASA",
-  },
-];
+const PEXELS_API_KEY = import.meta.env.VITE_PEXELS_API_KEY?.trim() ?? "";
 
 /**
- * @typedef {Object} Wallpaper
- * @property {string} videoUrl
- * @property {string} [posterUrl]
- * @property {string} title
- * @property {string} source
- * @property {string} [date]
+ * @typedef {import('./nature-playlist.js').NatureWallpaper & { date?: string }} Wallpaper
  */
+
+/** @type {Wallpaper[]} */
+export const FALLBACK_WALLPAPERS = NATURE_PLAYLIST.slice(0, 3);
 
 /**
  * @returns {string}
@@ -76,75 +50,13 @@ function hashDayKey(dayKey) {
 }
 
 /**
- * @param {string} url
- * @returns {string}
- */
-function toHttps(url) {
-  return url.replace(/^http:\/\//i, "https://");
-}
-
-/**
- * @param {string[]} collectionUrls
- * @returns {string | undefined}
- */
-function pickVideoUrl(collectionUrls) {
-  const preferred = ["~medium.mp4", "~mobile.mp4", "~preview.mp4", ".mp4"];
-  for (const suffix of preferred) {
-    const match = collectionUrls.find((url) => url.includes(suffix));
-    if (match) {
-      return toHttps(match);
-    }
-  }
-  return undefined;
-}
-
-/**
  * @param {string} dayKey
- * @returns {Promise<Wallpaper>}
+ * @returns {Wallpaper}
  */
-export async function fetchNasaWallpaper(dayKey) {
+export function getPlaylistWallpaper(dayKey) {
   const seed = hashDayKey(dayKey);
-  const topic = SEARCH_TOPICS[seed % SEARCH_TOPICS.length];
-  const page = (seed % 12) + 1;
-
-  const searchUrl = new URL("https://images-api.nasa.gov/search");
-  searchUrl.searchParams.set("q", topic);
-  searchUrl.searchParams.set("media_type", "video");
-  searchUrl.searchParams.set("page", String(page));
-
-  const searchResponse = await fetch(searchUrl);
-  if (!searchResponse.ok) {
-    throw new Error(`NASA search failed (${searchResponse.status})`);
-  }
-
-  const searchData = await searchResponse.json();
-  const items = searchData.collection?.items ?? [];
-  if (!items.length) {
-    throw new Error("NASA search returned no videos");
-  }
-
-  const item = items[seed % items.length];
-  const metadata = item.data?.[0];
-  const collectionResponse = await fetch(item.href);
-  if (!collectionResponse.ok) {
-    throw new Error(`NASA collection failed (${collectionResponse.status})`);
-  }
-
-  const collectionUrls = await collectionResponse.json();
-  const videoUrl = pickVideoUrl(collectionUrls);
-  if (!videoUrl) {
-    throw new Error("No playable MP4 found in NASA collection");
-  }
-
-  const posterUrl = item.links?.find((link) => link.rel === "preview")?.href;
-
-  return {
-    videoUrl,
-    posterUrl: posterUrl ? toHttps(posterUrl) : undefined,
-    title: metadata?.title ?? "NASA Video",
-    source: "NASA Image and Video Library",
-    date: dayKey,
-  };
+  const wallpaper = NATURE_PLAYLIST[seed % NATURE_PLAYLIST.length];
+  return { ...wallpaper, date: dayKey };
 }
 
 /**
@@ -158,15 +70,95 @@ export function getFallbackWallpaper(dayKey) {
 }
 
 /**
+ * @param {Record<string, unknown>[]} videoFiles
+ * @returns {string | undefined}
+ */
+function pickHdVideoUrl(videoFiles) {
+  const landscapeHd = videoFiles
+    .filter(
+      (file) =>
+        file.file_type === "video/mp4" &&
+        typeof file.width === "number" &&
+        typeof file.height === "number" &&
+        file.width >= file.height &&
+        file.width >= 1280,
+    )
+    .sort((a, b) => Number(b.width) - Number(a.width));
+
+  const best = landscapeHd[0];
+  return typeof best?.link === "string" ? best.link : undefined;
+}
+
+/**
+ * @param {string} dayKey
+ * @returns {Promise<Wallpaper | null>}
+ */
+async function fetchPexelsWallpaper(dayKey) {
+  if (!PEXELS_API_KEY) {
+    return null;
+  }
+
+  const seed = hashDayKey(dayKey);
+  const query = NATURE_SEARCH_QUERIES[seed % NATURE_SEARCH_QUERIES.length];
+  const page = (seed % 8) + 1;
+
+  const searchUrl = new URL("https://api.pexels.com/v1/videos/search");
+  searchUrl.searchParams.set("query", query);
+  searchUrl.searchParams.set("orientation", "landscape");
+  searchUrl.searchParams.set("size", "large");
+  searchUrl.searchParams.set("per_page", "15");
+  searchUrl.searchParams.set("page", String(page));
+
+  const response = await fetch(searchUrl, {
+    headers: { Authorization: PEXELS_API_KEY },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Pexels search failed (${response.status})`);
+  }
+
+  const data = await response.json();
+  const videos = data.videos ?? [];
+  if (!videos.length) {
+    throw new Error("Pexels search returned no videos");
+  }
+
+  const video = videos[seed % videos.length];
+  const videoUrl = pickHdVideoUrl(video.video_files ?? []);
+  if (!videoUrl) {
+    throw new Error("No Full HD landscape video found");
+  }
+
+  const posterUrl =
+    video.video_pictures?.[0]?.picture ??
+    video.image ??
+    getPlaylistWallpaper(dayKey).posterUrl;
+
+  return {
+    mediaType: "video",
+    videoUrl,
+    posterUrl,
+    title: video.user?.name ? `${query} · ${video.user.name}` : query,
+    source: "Pexels",
+    date: dayKey,
+  };
+}
+
+/**
  * @param {string} dayKey
  * @returns {Promise<Wallpaper>}
  */
 export async function resolveDailyWallpaper(dayKey = getLocalDayKey()) {
   try {
-    return await fetchNasaWallpaper(dayKey);
+    const fromApi = await fetchPexelsWallpaper(dayKey);
+    if (fromApi) {
+      return fromApi;
+    }
   } catch {
-    return getFallbackWallpaper(dayKey);
+    // Fall back to the curated playlist when the API is unavailable.
   }
+
+  return getPlaylistWallpaper(dayKey);
 }
 
 /**
@@ -195,7 +187,10 @@ export async function cacheWallpaper(wallpaper) {
  */
 export async function ensureDailyWallpaper(dayKey = getLocalDayKey()) {
   const cached = await getCachedWallpaper();
-  if (cached?.date === dayKey && cached.videoUrl) {
+  const hasMedia =
+    cached?.mediaType === "gif" ? Boolean(cached.gifUrl) : Boolean(cached.videoUrl);
+
+  if (cached?.date === dayKey && hasMedia) {
     return cached;
   }
 

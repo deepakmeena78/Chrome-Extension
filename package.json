@@ -9,7 +9,7 @@
     "dev:website": "vite --config vite.website.config.js",
     "build:website": "vite build --config vite.website.config.js"
   },
-  "description": "Full-screen animated NASA video wallpaper on Chrome New Tab, refreshed daily.",
+  "description": "Full-screen nature live wallpapers on Chrome New Tab — Full HD videos refreshed daily.",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^9.39.4",

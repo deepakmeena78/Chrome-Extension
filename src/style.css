@@ -10,9 +10,9 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-family: "Segoe UI", system-ui, Roboto, sans-serif;
   color: #f8fafc;
-  background: #020617;
+  background: #0a0f1a;
 }
 
 #app {
@@ -29,7 +29,17 @@ body {
   height: 100%;
   object-fit: cover;
   z-index: 0;
-  background: #020617;
+  background: #0a0f1a;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.wallpaper.is-visible {
+  opacity: 1;
+}
+
+.wallpaper.hidden {
+  display: none;
 }
 
 .scrim {
@@ -37,8 +47,14 @@ body {
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(to bottom, rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.15) 40%, rgba(2, 6, 23, 0.55)),
-    radial-gradient(circle at center, transparent 0%, rgba(2, 6, 23, 0.25) 100%);
+    linear-gradient(
+      to bottom,
+      rgba(8, 12, 24, 0.45) 0%,
+      rgba(8, 12, 24, 0.12) 35%,
+      rgba(8, 12, 24, 0.2) 65%,
+      rgba(8, 12, 24, 0.55) 100%
+    ),
+    radial-gradient(circle at center, transparent 0%, rgba(8, 12, 24, 0.3) 100%);
   pointer-events: none;
 }
 
@@ -51,31 +67,80 @@ body {
   justify-content: center;
   width: 100%;
   height: 100%;
-  padding: 2rem;
+  padding: 2rem 1.5rem 3rem;
   text-align: center;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7);
+}
+
+.greeting {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.88;
 }
 
 .clock {
-  font-size: clamp(3.5rem, 12vw, 7rem);
-  font-weight: 300;
-  letter-spacing: -0.04em;
+  font-size: clamp(4rem, 14vw, 8rem);
+  font-weight: 200;
+  letter-spacing: -0.03em;
   line-height: 1;
-  margin: 0 0 1rem;
+  margin: 0;
+}
+
+.date {
+  display: block;
+  margin: 0.75rem 0 2rem;
+  font-size: clamp(1rem, 2.5vw, 1.35rem);
+  font-weight: 400;
+  opacity: 0.92;
+}
+
+.search-form {
+  width: min(36rem, 92vw);
+  margin: 0 0 2rem;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(12px);
+  color: #f8fafc;
+  font-size: 1rem;
+  outline: none;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search-input::placeholder {
+  color: rgba(248, 250, 252, 0.65);
+}
+
+.search-input:focus {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(15, 23, 42, 0.62);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
 
 .title {
   margin: 0;
-  font-size: clamp(1rem, 2.5vw, 1.35rem);
+  font-size: clamp(0.95rem, 2.2vw, 1.2rem);
   font-weight: 500;
-  opacity: 0.95;
+  opacity: 0.9;
   max-width: 42rem;
 }
 
 .attribution {
-  margin: 0.5rem 0 0;
-  font-size: 0.9rem;
-  opacity: 0.75;
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
 }
 
 .status {

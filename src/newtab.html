@@ -10,17 +10,40 @@
     <div id="app">
       <video
         id="wallpaper-video"
-        class="wallpaper"
+        class="wallpaper wallpaper--video"
         autoplay
         muted
         loop
         playsinline
+        preload="auto"
         aria-hidden="true"
       ></video>
+      <img
+        id="wallpaper-gif"
+        class="wallpaper wallpaper--gif hidden"
+        alt=""
+        aria-hidden="true"
+      />
+
       <div class="scrim" aria-hidden="true"></div>
 
       <main class="content">
+        <p id="greeting" class="greeting"></p>
         <time id="clock" class="clock" datetime=""></time>
+        <time id="date" class="date" datetime=""></time>
+
+        <form id="search-form" class="search-form" action="https://www.bing.com/search" method="get">
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            name="q"
+            placeholder="Search the web"
+            autocomplete="off"
+            aria-label="Search the web"
+          />
+        </form>
+
         <p id="wallpaper-title" class="title"></p>
         <p id="wallpaper-attribution" class="attribution"></p>
       </main>
